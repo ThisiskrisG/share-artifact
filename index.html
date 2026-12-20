@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Artifact</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0c1014;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #e8eaed;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 16px;
+      padding: 2.5rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.75rem;
+      color: #3dd68c;
+    }
+    p {
+      color: #8b949e;
+      margin-bottom: 1.75rem;
+      line-height: 1.5;
+    }
+    button {
+      background: #3dd68c;
+      color: #0c1014;
+      border: none;
+      padding: 0.9rem 2rem;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    button:hover { background: #2eb872; transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    .url {
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: #8b949e;
+      word-break: break-all;
+      background: #0d1117;
+      padding: 0.75rem;
+      border-radius: 8px;
+    }
+    .status {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #3dd68c;
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Shareable Artifact</h1>
+    <p>Click the button below to share this page</p>
+    <button id="shareBtn">Share</button>
+    <div class="status" id="status"></div>
+    <div class="url" id="url"></div>
+  </div>
+  <script>
+    const urlEl = document.getElementById('url');
+    const statusEl = document.getElementById('status');
+    const btn = document.getElementById('shareBtn');
+    const pageUrl = window.location.href;
+    urlEl.textContent = pageUrl;
+
+    btn.addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Share Artifact',
+            text: 'Check out this shareable artifact',
+            url: pageUrl
+          });
+          statusEl.textContent = 'Shared!';
+        } catch (e) {
+          if (e.name !== 'AbortError') copyFallback();
+        }
+      } else {
+        copyFallback();
+      }
+    });
+
+    function copyFallback() {
+      navigator.clipboard.writeText(pageUrl).then(() => {
+        statusEl.textContent = 'Link copied!';
+      }).catch(() => {
+        statusEl.textContent = 'Copy failed';
+      });
+    }
+  </script>
+</body>
+</html>
